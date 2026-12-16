@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Scroll Capture to PDF",
-  "version": "1.2.0",
-  "description": "Scrolls through a page or viewer, takes screenshots of each part and saves them as a single PDF.",
+  "version": "2.0.0",
+  "description": "Capture scrolling pages, reorder and export PDF, PNG or JPG with optional offline Persian and English OCR.",
   "action": {
     "default_popup": "popup.html",
     "default_title": "Scroll Capture to PDF",
@@ -26,5 +26,8 @@
     "48": "icon48.png",
     "128": "icon128.png"
   },
-  "minimum_chrome_version": "106"
+  "minimum_chrome_version": "106",
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'none'; connect-src 'self' blob: data:"
+  }
 }

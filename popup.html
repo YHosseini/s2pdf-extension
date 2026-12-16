@@ -1,46 +1,26 @@
 <!doctype html>
 <html lang="fa" dir="rtl">
-<meta charset="utf-8">
-<title>S2PDF</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;width:360px;background:#f4f9f7;color:#073f42;font:13px/1.65 Tahoma,Arial,sans-serif}
-header{background:#073f42;color:white;display:flex;align-items:center;padding:9px 19px;gap:10px;direction:ltr}
-strong{font:bold 23px Arial;letter-spacing:-1px}
-header span{margin-left:auto;color:#99ecda;direction:rtl;font-size:12px}
-form{padding:10px 18px}
-h1{font-size:16px;margin:0 0 9px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:7px 0}
-input,select,button{color:inherit;font:inherit;width:100%;border:1px solid #b2cec6;border-radius:9px;padding:8px;background:white;margin-top:4px}
-button,summary,select{cursor:pointer}
-button{font-weight:bold;padding:10px}
-button:hover{background:#d9f6ec}
-button:disabled{opacity:.6}
-#auto{background:#073f42;color:white;border:0;margin-top:12px;font-size:14px}
-#auto:hover{background:#006960}
-#auto span{color:#ff946f;margin-right:8px;font-size:17px}
-summary{color:#036c62;padding:5px 0}
-small{display:block;color:#426560;text-align:center}
-#status{color:#a72917;overflow-wrap:anywhere}
-:focus-visible{outline:3px solid #ea714d;outline-offset:1px}
-</style>
-<header><img src="logo.svg" width="46" height="46" alt=""><strong>S2PDF</strong><span>تبدیل صفحه به PDF</span></header>
+<meta charset="utf-8"><title>S2PDF</title>
+<link rel="stylesheet" href="ui.css">
+<body class="popup">
+<header><img src="logo.svg" width="38" alt=""><b>S2PDF</b><span>2.0</span>
+<button id="lang">EN</button><button id="theme" aria-label="Dark / روشن">☾</button></header>
 <form id="settings">
-<h1>تنظیمات خروجی</h1>
-<label>نام فایل<input id="name" maxlength="80" placeholder="عنوان صفحه" dir="auto"></label>
+<label><span data-en="File name">نام فایل</span><input id="name" maxlength="80" dir="auto" placeholder="عنوان صفحه"></label>
 <div class="grid">
-<label>اندازهٔ صفحه<select id="paper"><option value="fit">اندازهٔ تصویر</option><option value="a4">A4 عمودی</option></select></label>
-<label>کیفیت تصویر<select id="quality"><option value="0.92">بالا</option><option value="0.8">متعادل</option><option value="0.62">کم‌حجم</option></select></label>
+<label><span data-en="Page size">اندازهٔ صفحه</span><select id="paper"><option value="fit" data-en="Fit image">اندازهٔ تصویر</option><option value="a4" data-en="A4 portrait">A4 عمودی</option></select></label>
+<label><span data-en="JPEG quality">کیفیت JPEG</span><select id="quality"><option value="0.92" data-en="High">بالا</option><option value="0.8" data-en="Balanced">متعادل</option><option value="0.62" data-en="Compact">کم‌حجم</option></select></label>
 </div>
-<details><summary>تنظیمات اسکرول</summary>
-<div class="grid"><label>مکث (میلی‌ثانیه)<input id="wait" type="number" min="500" max="10000" value="800" required></label>
-<label>گام (پیکسل)<input id="step" type="number" min="0" max="20000" placeholder="خودکار"></label></div>
-<label>حداکثر تعداد تصاویر<input id="maxShots" type="number" min="1" max="500" value="500" required></label>
+<details><summary data-en="Scroll settings">تنظیمات اسکرول</summary>
+<div class="grid"><label><span data-en="Delay (ms)">مکث (میلی‌ثانیه)</span><input id="wait" type="number" min="500" max="10000" value="800" required></label>
+<label><span data-en="Step (px)">گام (پیکسل)</span><input id="step" type="number" min="0" max="20000" placeholder="خودکار"></label></div>
+<label><span data-en="Image limit">حداکثر تعداد تصاویر</span><input id="maxShots" type="number" min="1" max="500" value="500" required></label>
 </details>
-<button id="auto" type="submit">ثبت خودکار صفحه <span aria-hidden="true">↓</span></button>
-<div class="grid"><button type="button" id="pick">انتخاب ناحیهٔ اسکرول</button><button type="button" id="visible">فقط نمای فعلی</button></div>
+<label class="check"><input type="checkbox" id="clean" checked><span data-en="Hide fixed headers and footers">حذف سربرگ و پابرگ ثابت</span></label>
+<label class="check"><input type="checkbox" id="review" checked><span data-en="Preview, edit, OCR and image export">پیش‌نمایش، ویرایش، OCR و خروجی تصویر</span></label>
+<button id="auto" class="primary" data-en="Capture full page ↓">ثبت خودکار صفحه ↓</button>
+<div class="grid"><button type="button" id="pick" data-en="Pick scroll area">انتخاب ناحیهٔ اسکرول</button><button type="button" id="visible" data-en="Visible area">فقط نمای فعلی</button></div>
 <div role="alert" id="status"></div>
-<small>پردازش روی دستگاه شما انجام می‌شود.</small>
 </form>
-<script src="popup.js"></script>
-</html>
+<script src="ui.js"></script><script src="popup.js"></script>
+</body></html>

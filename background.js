@@ -7,7 +7,7 @@ chrome.runtime.onMessage.addListener((msg, sender, respond) => {
   chrome.tabs.onActivated.addListener(onChange);
   async function check() {
     const [active] = await chrome.tabs.query({active:true, windowId});
-    if (changed || active?.id !== id) throw Error('تب فعال تغییر کرد. ثبت متوقف شد.');
+    if (changed || active?.id !== id) throw Error(msg.english ? 'Active tab changed. Capture stopped.' : 'تب فعال تغییر کرد. ثبت متوقف شد.');
   }
   (async () => {
     try {
@@ -21,3 +21,11 @@ chrome.runtime.onMessage.addListener((msg, sender, respond) => {
   })();
   return true;
 });
+
+chrome.runtime.onMessage.addListener((msg,sender,reply)=>{
+  if (msg?.type !== 'review' || sender.frameId !== 0 || !sender.tab || !/^[a-f0-9]{32}$/.test(msg.key)) return;
+  const url = chrome.runtime.getURL('review.html') + '#' + sender.tab.id + ':' + msg.key;
+  chrome.tabs.create({url,windowId:sender.tab.windowId}).then(()=>reply({ok:true}),e=>reply({error:e.message}));
+  return true;
+});
+
