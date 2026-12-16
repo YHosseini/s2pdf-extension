@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <style>
+    body { width: 300px; margin: 0; padding: 14px; font: 14px/1.7 Tahoma, system-ui, sans-serif; color: #1f2937; }
+    h1 { font-size: 15px; margin: 0 0 6px; }
+    p { margin: 0 0 10px; color: #4b5563; font-size: 12.5px; }
+    label { display: block; margin: 8px 0 3px; font-size: 12.5px; }
+    input { width: 100%; box-sizing: border-box; padding: 6px 8px; border: 1px solid #d1d5db; border-radius: 6px; font: inherit; direction: ltr; text-align: left; }
+    button { width: 100%; margin-top: 10px; padding: 9px; border: 0; border-radius: 8px; font: inherit; cursor: pointer; }
+    #auto { background: #2563eb; color: #fff; }
+    #pick { background: #e5e7eb; color: #111827; }
+    #status { margin-top: 10px; color: #b91c1c; font-size: 12.5px; min-height: 1em; }
+  </style>
+</head>
+<body>
+  <h1>اسکرین‌شات اسکرولی به PDF</h1>
+  <p>صفحه‌ی ویوری را باز بگذارید و یکی از دکمه‌ها را بزنید. افزونه خودش اسکرول می‌کند و در پایان PDF را دانلود می‌کند.</p>
+
+  <label for="wait">مکث بعد از هر اسکرول (میلی‌ثانیه)</label>
+  <input id="wait" type="number" min="500" step="100" value="800">
+
+  <label for="step">گام اسکرول به پیکسل (اختیاری؛ خالی = تشخیص خودکار مرز صفحه‌ها)</label>
+  <input id="step" type="number" min="0" step="1" placeholder="مثلاً 1123">
+
+  <label for="name">نام فایل (اختیاری)</label>
+  <input id="name" type="text" placeholder="مثلاً book">
+
+  <button id="auto">شروع خودکار</button>
+  <button id="pick">انتخاب دستی ناحیه‌ی اسکرول</button>
+  <div id="status"></div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
