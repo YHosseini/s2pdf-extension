@@ -1,4 +1,4 @@
-(async () => {
+void (async () => {
   if (window.__s2pdfRunning) return;
   window.__s2pdfRunning = true;
 
@@ -14,17 +14,27 @@
 
   let stopRequested = false;
   let discard = false;
+  let interrupted = false;
+  let partial = '';
+  const visible = opts.mode === 'visible';
+  const interrupt = () => {
+    if (document.hidden) {
+      interrupted = true;
+      stopRequested = true;
+    }
+  };
+  document.addEventListener('visibilitychange', interrupt);
 
   // ---------- small status box ----------
   const box = document.createElement('div');
   box.style.cssText =
-    'position:fixed;z-index:2147483647;bottom:16px;left:16px;background:#111827;color:#fff;' +
+    'position:fixed;z-index:2147483647;bottom:16px;left:16px;background:#073f42;color:#fff;' +
     'font:14px/1.6 Tahoma,system-ui,sans-serif;padding:10px 14px;border-radius:10px;' +
-    'box-shadow:0 4px 16px rgba(0,0,0,.4);direction:rtl;max-width:320px;';
+    'box-shadow:0 4px 16px rgba(0,0,0,.4);direction:rtl;max-width:320px;white-space:pre-line;';
   const msgEl = document.createElement('div');
   const btn = document.createElement('button');
   btn.style.cssText =
-    'margin-top:8px;padding:5px 10px;border:0;border-radius:6px;background:#2563eb;color:#fff;' +
+    'margin-top:8px;padding:5px 10px;border:0;border-radius:6px;background:#008073;color:#fff;' +
     'font:inherit;cursor:pointer;';
   box.appendChild(msgEl);
   box.appendChild(btn);
@@ -97,8 +107,8 @@
         'position:fixed;inset:0;z-index:2147483646;cursor:crosshair;background:rgba(0,0,0,.04);';
       const hl = document.createElement('div');
       hl.style.cssText =
-        'position:fixed;z-index:2147483646;pointer-events:none;border:3px solid #2563eb;' +
-        'background:rgba(37,99,235,.12);display:none;';
+        'position:fixed;z-index:2147483646;pointer-events:none;border:3px solid #008073;' +
+        'background:rgba(0,128,115,.12);display:none;';
       document.documentElement.appendChild(layer);
       document.documentElement.appendChild(hl);
 
@@ -145,7 +155,7 @@
       });
       lastCapture = Date.now();
       if (res.dataUrl) return res.dataUrl;
-      if (attempt === 3) throw new Error(res.error || 'capture failed');
+      if (res.fatal || attempt === 3) throw new Error(res.error || 'capture failed');
       await sleep(900);
     }
   };
@@ -204,6 +214,7 @@
   const planStep = (el, g, state) => {
     const cur = g.top + g.off;
     const maxStep = g.h;
+    if (visible) return {end:cur+g.h, target:g.top};
     if (opts.step > 0) {
       if (state.manualBase == null) state.manualBase = cur;
       const step = Math.min(opts.step, maxStep);
@@ -236,14 +247,23 @@
 
   const captureAll = async (el, sc) => {
     const pages = [];
+    let bytes = 0;
+    const viewport = [innerWidth, innerHeight, devicePixelRatio];
+    const verify = g => {
+      if (interrupted || document.hidden) throw Error('تب تغییر کرد. دوباره شروع کنید.');
+      if (viewport.some((v,i) => v !== [innerWidth,innerHeight,devicePixelRatio][i])
+          || Math.abs(sc.scrollTop - g.top) > 1)
+        throw Error('اندازه یا موقعیت صفحه تغییر کرد. دوباره شروع کنید.');
+    };
     const state = { how: '', manualBase: null };
     const snapTargets = isDoc(el) ? [document.documentElement, document.body, sc] : [sc];
     const savedStyles = snapTargets.map((t) => [t, t.style.scrollSnapType, t.style.scrollBehavior]);
     snapTargets.forEach((t) => { t.style.scrollSnapType = 'none'; t.style.scrollBehavior = 'auto'; });
 
     try {
-      sc.scrollTo({ top: 0, behavior: 'instant' });
-      await sleep(opts.wait);
+      if (!visible) await scrollToExact(sc, 0, opts.wait);
+      if (!visible && (Math.abs(sc.scrollTop) > 1 || geom(el).off > 1))
+        throw Error('ابتدای ناحیه پیدا نشد. آن را کامل در پنجره قرار دهید.');
 
       let prevEnd = null; // content y up to which everything is already captured
       setBtn('توقف و ذخیره PDF', () => { stopRequested = true; });
@@ -253,33 +273,43 @@
         if (g.w < 50 || g.h < 50) throw new Error('ناحیه‌ی اسکرول خیلی کوچک است');
         const coveredTop = g.top + g.off;
         const bottom = coveredTop + g.h;
-        const atEnd = bottom >= g.total - 1;
+        if (prevEnd != null && coveredTop > prevEnd + 1)
+          throw Error('بخشی از صفحه جا افتاد. گام کوچک‌تری انتخاب کنید.');
+        const atEnd = visible || bottom >= g.total - 1;
         const plan = planStep(el, g, state);
         const end = atEnd ? bottom : Math.min(bottom, plan.end);
 
         box.style.visibility = 'hidden';
         await nextFrames();
+        if (stopRequested) { box.style.visibility = 'visible'; break; }
+        verify(g);
         let dataUrl;
         try { dataUrl = await capture(); } finally { box.style.visibility = 'visible'; }
 
+        verify(g);
+        if (discard) break;
         // drop the part that the previous shot already contains
         const skip = prevEnd == null ? 0 : Math.max(0, prevEnd - coveredTop);
         const hCss = end - (coveredTop + skip);
-        if (prevEnd != null && hCss < 1) break;
+        if (hCss < 1) { partial = 'ادامهٔ صفحه قابل ثبت نبود.'; break; }
 
         const img = await loadImage(dataUrl);
         const scale = img.naturalWidth / window.innerWidth;
         const sx = Math.round(g.x * scale);
         const sy = Math.round((g.y + skip) * scale);
         const sw = Math.min(Math.round(g.w * scale), img.naturalWidth - sx);
-        const sh = Math.min(Math.round(hCss * scale), img.naturalHeight - sy);
+        const sh = Math.min(Math.round((g.y + skip + hCss) * scale) - sy, img.naturalHeight - sy);
         const canvas = document.createElement('canvas');
         canvas.width = sw; canvas.height = sh;
         const ctx = canvas.getContext('2d');
         ctx.fillStyle = '#fff';
         ctx.fillRect(0, 0, sw, sh);
         ctx.drawImage(img, sx, sy, sw, sh, 0, 0, sw, sh);
-        const blob = await new Promise((res) => canvas.toBlob(res, 'image/jpeg', 0.92));
+        const blob = await new Promise((res) => canvas.toBlob(res, 'image/jpeg', opts.quality || 0.92));
+        canvas.width = canvas.height = 0;
+        if (!blob) throw Error('تبدیل عکس ناموفق بود. اندازهٔ پنجره را کاهش دهید.');
+        bytes += blob.size;
+        if (bytes > 160 * 1024 * 1024) { partial = 'سقف حجم تصاویر رسید.'; break; }
         const jpg = new Uint8Array(await blob.arrayBuffer());
         pages.push({ jpg, w: sw, h: sh, wpt: g.w * 0.75, hpt: hCss * 0.75 });
 
@@ -288,14 +318,16 @@
         setMsg('در حال گرفتن اسکرین‌شات... بخش ' + pages.length + ' (' + pct + '٪)\n' +
                'گام: ' + state.how + '\nبرای لغو بدون ذخیره: Esc');
 
-        if (atEnd) break;
+        if (atEnd || stopRequested) break;
+        if (pages.length >= opts.maxShots) { partial = 'سقف تعداد تصاویر رسید.'; break; }
+        verify(g);
 
         await scrollToExact(sc, plan.target, opts.wait);
         if (sc.scrollTop === g.top) {
           // maybe content is still loading: wait longer once
           await sleep(Math.max(1500, opts.wait * 2));
           await scrollToExact(sc, plan.target, opts.wait);
-          if (sc.scrollTop === g.top) break;
+          if (sc.scrollTop === g.top) { partial = 'اسکرول ادامه پیدا نکرد.'; break; }
         }
       }
       return pages;
@@ -315,13 +347,14 @@
     } else {
       setMsg('در حال پیدا کردن ناحیه‌ی اسکرول...');
       setBtn(null);
-      el = autoDetect();
+      el = visible ? document.scrollingElement : autoDetect();
     }
     sc = isDoc(el) ? document.scrollingElement : el;
     origTop = sc.scrollTop;
 
     const pages = await captureAll(el, sc);
     if (discard) return;
+    if (interrupted) throw Error('تب تغییر کرد. ثبت متوقف شد.');
     if (!pages.length) {
       setMsg('تصویری گرفته نشد.');
       setBtn(null);
@@ -332,11 +365,14 @@
     setBtn(null);
     setMsg('در حال ساخت PDF از ' + pages.length + ' تصویر...');
     await sleep(50);
-    const pdf = s2pdfBuild(pages);
+    if (discard || interrupted) return;
+    const pdf = s2pdfBuild(pages, opts.paper);
 
     let name = (opts.filename || document.title || 'screenshots')
       .replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').trim().slice(0, 80) || 'screenshots';
-    if (!/\.pdf$/i.test(name)) name += '.pdf';
+    name = name.replace(/(\.pdf)+$/i, '').replace(/[. ]+$/, '') || 'screenshots';
+    if (/^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/i.test(name)) name = '_' + name;
+    name += partial ? '-partial.pdf' : '.pdf';
 
     const url = URL.createObjectURL(pdf);
     const a = document.createElement('a');
@@ -344,17 +380,19 @@
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 60000);
 
-    setMsg('تمام شد: ' + pages.length + ' صفحه ذخیره شد.');
-    await sleep(2500);
+    setMsg((partial ? partial + ' خروجی ناقص است.\n' : '') + 'درخواست دانلود PDF ارسال شد • ' + pages.length + ' صفحه');
+    await sleep(partial ? 6000 : 2500);
   } catch (e) {
     console.error('[Scroll Capture to PDF]', e);
     setBtn(null);
     setMsg('خطا: ' + (e && e.message ? e.message : e));
     await sleep(6000);
   } finally {
-    try { if (sc) sc.scrollTo({ top: origTop, behavior: 'instant' }); } catch (e) {}
+    try { if (sc && !visible) sc.scrollTo({ top: origTop, behavior: 'instant' }); } catch (e) {}
+    document.removeEventListener('visibilitychange', interrupt);
     document.removeEventListener('keydown', onKey, true);
     box.remove();
     window.__s2pdfRunning = false;
   }
 })();
+

@@ -1,6 +1,6 @@
 // Minimal PDF writer: one JPEG image per page, no external libraries.
 // pages: [{ jpg: Uint8Array, w: px, h: px, wpt: points, hpt: points }]
-function s2pdfBuild(pages) {
+function s2pdfBuild(pages, paper) {
   const enc = new TextEncoder();
   const chunks = [];
   const offsets = [];
@@ -28,14 +28,19 @@ function s2pdfBuild(pages) {
 
   pages.forEach((p, i) => {
     const pg = 3 + 3 * i, ct = 4 + 3 * i, im = 5 + 3 * i;
-    const W = p.wpt.toFixed(2), H = p.hpt.toFixed(2);
+    const a4 = paper === 'a4';
+    const W = a4 ? 595.28 : p.wpt, H = a4 ? 841.89 : p.hpt;
+    const scale = Math.min(W / p.wpt, H / p.hpt);
+    const width = p.wpt * scale, height = p.hpt * scale;
+    const matrix = [width, 0, 0, height, (W-width)/2, (H-height)/2]
+      .map(value => value.toFixed(3)).join(' ');
 
     startObj(pg);
     push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + W + ' ' + H + '] ' +
          '/Resources << /XObject << /Im0 ' + im + ' 0 R >> >> /Contents ' + ct + ' 0 R >>');
     endObj();
 
-    const content = 'q ' + W + ' 0 0 ' + H + ' 0 0 cm /Im0 Do Q';
+    const content = 'q ' + matrix + ' cm /Im0 Do Q';
     startObj(ct);
     push('<< /Length ' + content.length + ' >>\nstream\n' + content + '\nendstream');
     endObj();
@@ -62,3 +67,4 @@ function s2pdfBuild(pages) {
 }
 
 if (typeof module !== 'undefined') module.exports = { s2pdfBuild };
+

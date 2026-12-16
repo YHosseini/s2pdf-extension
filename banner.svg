@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="440" viewBox="0 0 1440 440"><rect width="100%" height="100%" fill="#073f42"/>
+<g fill="none" stroke="#76e3ca" opacity=".28"><circle cx="1170" cy="220" r="192"/><circle cx="1170" cy="220" r="214"/><circle cx="1170" cy="220" r="236"/><circle cx="1170" cy="220" r="258"/><circle cx="1170" cy="220" r="280"/><circle cx="1170" cy="220" r="302"/><circle cx="1170" cy="220" r="324"/><circle cx="1170" cy="220" r="346"/><circle cx="1170" cy="220" r="368"/><circle cx="1170" cy="220" r="390"/><circle cx="1170" cy="220" r="412"/></g>
+<g transform="translate(78 84) scale(.59)"><rect width="128" height="128" rx="33" fill="#073f42"/>
+<path fill="#f8fff8" d="M25 29Q25 19 35 19H81L103 41V98Q103 109 92 109H35Q25 109 25 99Z"/>
+<path fill="#76e3ca" d="M81 19V34Q81 41 88 41H103Z"/>
+<path fill="none" stroke="#073f42" stroke-linecap="round" stroke-linejoin="round" stroke-width="12" d="M70 44H55C39 44 39 64 55 64H73C89 64 89 84 73 84H54"/>
+<path fill="#ff7147" d="M10 58H38V51L52 64L38 77V70H10Z"/></g>
+<g font-family="Arial, sans-serif" fill="#f7fffa"><text x="169" y="136" font-size="38" font-weight="bold">S2PDF</text>
+<text x="78" y="247" font-size="79" font-weight="bold" letter-spacing="-3">Scroll Capture to PDF</text>
+<text x="82" y="320" font-size="30" fill="#76e3ca">Full pages. Selected areas. One PDF.</text></g>
+<g transform="translate(1026 67) rotate(-16 110 150)">
+<rect width="220" height="300" rx="18" fill="#1da390" stroke="#073f42" stroke-width="3"/>
+<rect x="25" y="27" width="79" height="12" rx="6" fill="#073f42"/>
+<path d="M25 137V60H195V137Z" fill="#bcf5e6"/><path d="M25 137L79 81L120 119L151 92L195 137" fill="#078379"/><circle cx="128" cy="82" r="13" fill="#ff7147"/>
+<rect x="25" y="166" width="170" height="8" rx="4" fill="#b9d4cd"/><rect x="25" y="187" width="170" height="8" rx="4" fill="#b9d4cd"/><rect x="25" y="208" width="170" height="8" rx="4" fill="#b9d4cd"/><rect x="25" y="229" width="170" height="8" rx="4" fill="#b9d4cd"/><rect x="25" y="250" width="86" height="8" rx="4" fill="#b9d4cd"/></g><g transform="translate(1058 72) rotate(-4 110 150)">
+<rect width="220" height="300" rx="18" fill="#76e3ca" stroke="#073f42" stroke-width="3"/>
+<rect x="25" y="27" width="79" height="12" rx="6" fill="#073f42"/>
+<path d="M25 137V60H195V137Z" fill="#bcf5e6"/><path d="M25 137L79 81L120 119L151 92L195 137" fill="#078379"/><circle cx="128" cy="82" r="13" fill="#ff7147"/>
+<rect x="25" y="166" width="170" height="8" rx="4" fill="#b9d4cd"/><rect x="25" y="187" width="170" height="8" rx="4" fill="#b9d4cd"/><rect x="25" y="208" width="170" height="8" rx="4" fill="#b9d4cd"/><rect x="25" y="229" width="170" height="8" rx="4" fill="#b9d4cd"/><rect x="25" y="250" width="86" height="8" rx="4" fill="#b9d4cd"/></g><g transform="translate(1090 77) rotate(8 110 150)">
+<rect width="220" height="300" rx="18" fill="#fffef6" stroke="#073f42" stroke-width="3"/>
+<rect x="25" y="27" width="79" height="12" rx="6" fill="#073f42"/>
+<path d="M25 137V60H195V137Z" fill="#bcf5e6"/><path d="M25 137L79 81L120 119L151 92L195 137" fill="#078379"/><circle cx="128" cy="82" r="13" fill="#ff7147"/>
+<rect x="25" y="166" width="170" height="8" rx="4" fill="#b9d4cd"/><rect x="25" y="187" width="170" height="8" rx="4" fill="#b9d4cd"/><rect x="25" y="208" width="170" height="8" rx="4" fill="#b9d4cd"/><rect x="25" y="229" width="170" height="8" rx="4" fill="#b9d4cd"/><rect x="25" y="250" width="86" height="8" rx="4" fill="#b9d4cd"/></g><path d="M968 220h365" stroke="#ff7147" stroke-width="9" stroke-linecap="round"/>
+<g transform="translate(1316 312)"><circle r="53" fill="#ff7147"/><path d="M0 -25V20M-19 3L0 22L19 3" fill="none" stroke="#073f42" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
